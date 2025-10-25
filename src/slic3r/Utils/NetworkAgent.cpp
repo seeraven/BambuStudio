@@ -174,6 +174,7 @@ std::string NetworkAgent::get_libpath_in_current_directory(std::string library_n
 
 int NetworkAgent::initialize_network_module(bool using_backup)
 {
+    printf("NetworkAgent::initialize_network_module: start\n");
     //int ret = -1;
     std::string library;
     std::string data_dir_str = data_dir();
@@ -229,7 +230,7 @@ int NetworkAgent::initialize_network_module(bool using_backup)
         printf("error, dlerror is %s\n", dll_error);
         BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(", error, dlerror is %1%")%dll_error;
     }
-    printf("after dlopen, network_module is %p\n", netwoking_module);
+    printf("NetworkAgent::initialize_network_module: after dlopen, network_module is %p\n", netwoking_module);
 #endif
 
     if (!netwoking_module) {
@@ -341,11 +342,13 @@ int NetworkAgent::initialize_network_module(bool using_backup)
     get_mw_user_preference_ptr = reinterpret_cast<func_get_mw_user_preference>(get_network_function("bambu_network_get_mw_user_preference"));
     get_mw_user_4ulist_ptr     = reinterpret_cast<func_get_mw_user_4ulist>(get_network_function("bambu_network_get_mw_user_4ulist"));
 
+    printf("NetworkAgent::initialize_network_module: finished\n");
     return 0;
 }
 
 int NetworkAgent::unload_network_module()
 {
+    printf("NetworkAgent::unload_network_module: started\n");
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(", network module %1%")%netwoking_module;
 #if defined(_MSC_VER) || defined(_WIN32)
     if (netwoking_module) {
@@ -461,6 +464,7 @@ int NetworkAgent::unload_network_module()
     get_mw_user_preference_ptr        = nullptr;
     get_mw_user_4ulist_ptr            = nullptr;
 
+    printf("NetworkAgent::unload_network_module: finished\n");
     return 0;
 }
 
@@ -473,6 +477,7 @@ void* NetworkAgent::get_bambu_source_entry()
     if ((source_module) || (!netwoking_module))
         return source_module;
 
+    printf("NetworkAgent::get_bambu_source_entry: start\n");
     //int ret = -1;
     std::string library;
     std::string data_dir_str = data_dir();
@@ -515,6 +520,7 @@ void* NetworkAgent::get_bambu_source_entry()
     }*/
 #endif
 
+    printf("NetworkAgent::get_bambu_source_entry: end\n");
     return source_module;
 }
 
@@ -539,298 +545,356 @@ void* NetworkAgent::get_network_function(const char* name)
 
 std::string NetworkAgent::get_version()
 {
+    printf("%s: start\n", __func__);
     bool consistent = true;
     //check the debug consistent first
     if (check_debug_consistent_ptr) {
 #if defined(NDEBUG)
         consistent = check_debug_consistent_ptr(false);
+        printf("%s: check_debug_consistent_ptr(false) = %s\n", __func__, consistent ? "true":"false");
 #else
         consistent = check_debug_consistent_ptr(true);
+        printf("%s: check_debug_consistent_ptr(true) = %s\n", __func__, consistent ? "true":"false");
 #endif
     }
     if (!consistent) {
+        printf("%s: not consistent! Returning 00.00.00.00\n", __func__);
         BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(", inconsistent library,return 00.00.00.00!");
         return "00.00.00.00";
     }
     if (get_version_ptr) {
-        return get_version_ptr();
+        std::string version = get_version_ptr();
+        printf("%s: get_version() returned %s.\n", __func__, version.c_str());
+        return version;
     }
+    printf("%s: get_version() function pointer not set! Returning 00.00.00.00\n", __func__);
     BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(", get_version not supported,return 00.00.00.00!");
     return "00.00.00.00";
 }
 
 int NetworkAgent::init_log()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && init_log_ptr) {
         ret = init_log_ptr(network_agent);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_config_dir(std::string config_dir)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_config_dir_ptr) {
         ret = set_config_dir_ptr(network_agent, config_dir);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, config_dir=%3%")%network_agent %ret %config_dir ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_cert_file(std::string folder, std::string filename)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_cert_file_ptr) {
         ret = set_cert_file_ptr(network_agent, folder, filename);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, folder=%3%, filename=%4%")%network_agent %ret %folder %filename;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_country_code(std::string country_code)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_country_code_ptr) {
         ret = set_country_code_ptr(network_agent, country_code);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, country_code=%3%")%network_agent %ret %country_code ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_ptr) {
         ret = start_ptr(network_agent);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_ssdp_msg_fn(OnMsgArrivedFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_ssdp_msg_fn_ptr) {
         ret = set_on_ssdp_msg_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_user_login_fn(OnUserLoginFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_user_login_fn_ptr) {
         ret = set_on_user_login_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_printer_connected_fn(OnPrinterConnectedFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_printer_connected_fn_ptr) {
         ret = set_on_printer_connected_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_server_connected_fn(OnServerConnectedFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_server_connected_fn_ptr) {
         ret = set_on_server_connected_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_http_error_fn(OnHttpErrorFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_http_error_fn_ptr) {
         ret = set_on_http_error_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_get_country_code_fn(GetCountryCodeFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_get_country_code_fn_ptr) {
         ret = set_get_country_code_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_subscribe_failure_fn(GetSubscribeFailureFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_subscribe_failure_fn_ptr) {
         ret = set_on_subscribe_failure_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_message_fn(OnMessageFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_message_fn_ptr) {
         ret = set_on_message_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_user_message_fn(OnMessageFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_user_message_fn_ptr) {
         ret = set_on_user_message_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_local_connect_fn(OnLocalConnectedFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_local_connect_fn_ptr) {
         ret = set_on_local_connect_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_on_local_message_fn(OnMessageFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_on_local_message_fn_ptr) {
         ret = set_on_local_message_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_queue_on_main_fn(QueueOnMainFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_queue_on_main_fn_ptr) {
         ret = set_queue_on_main_fn_ptr(network_agent, fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::connect_server()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && connect_server_ptr) {
         ret = connect_server_ptr(network_agent);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 bool NetworkAgent::is_server_connected()
 {
+    printf("%s: start\n", __func__);
     bool ret = false;
     if (network_agent && is_server_connected_ptr) {
         ret = is_server_connected_ptr(network_agent);
         //BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::refresh_connection()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && refresh_connection_ptr) {
         ret = refresh_connection_ptr(network_agent);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_subscribe(std::string module)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_subscribe_ptr) {
         ret = start_subscribe_ptr(network_agent, module);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, module=%3%")%network_agent %ret %module ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::stop_subscribe(std::string module)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && stop_subscribe_ptr) {
         ret = stop_subscribe_ptr(network_agent, module);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, module=%3%")%network_agent %ret %module ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::add_subscribe(std::vector<std::string> dev_list)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && add_subscribe_ptr) {
         ret = add_subscribe_ptr(network_agent, dev_list);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::del_subscribe(std::vector<std::string> dev_list)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && del_subscribe_ptr) {
         ret = del_subscribe_ptr(network_agent, dev_list);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 void NetworkAgent::enable_multi_machine(bool enable)
 {
+    printf("%s: start\n", __func__);
     if (network_agent && enable_multi_machine_ptr) {
         enable_multi_machine_ptr(network_agent, enable);
     }
+    printf("%s: end\n", __func__);
 }
 
 int NetworkAgent::send_message(std::string dev_id, std::string json_str, int qos, int flag)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && send_message_ptr) {
         ret = send_message_ptr(network_agent, dev_id, json_str, qos, flag);
@@ -838,11 +902,13 @@ int NetworkAgent::send_message(std::string dev_id, std::string json_str, int qos
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ <<
             boost::format(" error: network_agent=%1%, ret=%2%, dev_id=%3%, json_str=%4%, qos=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id) %json_str %qos;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::connect_printer(std::string dev_id, std::string dev_ip, std::string username, std::string password, bool use_ssl)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && connect_printer_ptr) {
         ret = connect_printer_ptr(network_agent, dev_id, dev_ip, username, password, use_ssl);
@@ -850,155 +916,187 @@ int NetworkAgent::connect_printer(std::string dev_id, std::string dev_ip, std::s
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ <<
             (boost::format(" error: network_agent=%1%, ret=%2%, dev_id=%3%, dev_ip=%4%, username=%5%, password=%6%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id) %BBLCrossTalk::Crosstalk_DevIP(dev_ip) %username %password).str();
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::disconnect_printer()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && disconnect_printer_ptr) {
         ret = disconnect_printer_ptr(network_agent);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::send_message_to_printer(std::string dev_id, std::string json_str, int qos, int flag)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && send_message_to_printer_ptr) {
         ret = send_message_to_printer_ptr(network_agent, dev_id, json_str, qos, flag);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, dev_id=%3%, json_str=%4%, qos=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id) %json_str %qos;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::check_cert()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && check_cert_ptr) {
         ret = check_cert_ptr(network_agent);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 void NetworkAgent::install_device_cert(std::string dev_id, bool lan_only)
 {
+    printf("%s: start\n", __func__);
     if (network_agent && install_device_cert_ptr) {
         install_device_cert_ptr(network_agent, dev_id, lan_only);
     }
+    printf("%s: end\n", __func__);
 }
 
 bool NetworkAgent::start_discovery(bool start, bool sending)
 {
+    printf("%s: start\n", __func__);
     bool ret = false;
     if (network_agent && start_discovery_ptr) {
         ret = start_discovery_ptr(network_agent, start, sending);
         //BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, start=%3%, sending=%4%")%network_agent %ret %start %sending;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int  NetworkAgent::change_user(std::string user_info)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && change_user_ptr) {
         ret = change_user_ptr(network_agent, user_info);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 bool NetworkAgent::is_user_login()
 {
+    printf("%s: start\n", __func__);
     bool ret = false;
     if (network_agent && is_user_login_ptr) {
         ret = is_user_login_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int  NetworkAgent::user_logout(bool request)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && user_logout_ptr) {
         ret = user_logout_ptr(network_agent, request);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_user_id()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_user_id_ptr) {
         ret = get_user_id_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_user_name()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_user_name_ptr) {
         ret = get_user_name_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_user_avatar()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_user_avatar_ptr) {
         ret = get_user_avatar_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_user_nickanme()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_user_nickanme_ptr) {
         ret = get_user_nickanme_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::build_login_cmd()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && build_login_cmd_ptr) {
         ret = build_login_cmd_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::build_logout_cmd()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && build_logout_cmd_ptr) {
         ret = build_logout_cmd_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::build_login_info()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && build_login_info_ptr) {
         ret = build_login_info_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::ping_bind(std::string ping_code)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && ping_bind_ptr) {
         ret = ping_bind_ptr(network_agent, ping_code);
@@ -1006,33 +1104,39 @@ int NetworkAgent::ping_bind(std::string ping_code)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")
             % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::bind_detect(std::string dev_ip, std::string sec_link, detectResult& detect)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && bind_detect_ptr) {
         ret = bind_detect_ptr(network_agent, dev_ip, sec_link, detect);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, dev_ip=%3%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevIP(dev_ip);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::report_consent(std::string expand)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && report_consent_ptr) {
         ret = report_consent_ptr(network_agent, expand);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_server_callback(OnServerErrFn fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_server_callback_ptr) {
         ret = set_server_callback_ptr(network_agent, fn);
@@ -1040,155 +1144,185 @@ int NetworkAgent::set_server_callback(OnServerErrFn fn)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")
             % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::bind(std::string dev_ip, std::string dev_id, std::string sec_link, std::string timezone,  bool improved, OnUpdateStatusFn update_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && bind_ptr) {
         ret = bind_ptr(network_agent, dev_ip, dev_id, sec_link, timezone, improved, update_fn);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, dev_ip=%3%, timezone=%4%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevIP(dev_ip) %timezone;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::unbind(std::string dev_id)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && unbind_ptr) {
         ret = unbind_ptr(network_agent, dev_id);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_bambulab_host()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_bambulab_host_ptr) {
         ret = get_bambulab_host_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_user_selected_machine()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_user_selected_machine_ptr) {
         ret = get_user_selected_machine_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_user_selected_machine(std::string dev_id)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_user_selected_machine_ptr) {
         ret = set_user_selected_machine_ptr(network_agent, dev_id);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, user_info=%3%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_print(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_print_ptr) {
         ret = start_print_ptr(network_agent, params, update_fn, cancel_fn, wait_fn);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__
                                 << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%, task_name=%4%, project_name=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(params.dev_id) %params.task_name %params.project_name;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_local_print_with_record(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_local_print_with_record_ptr) {
         ret = start_local_print_with_record_ptr(network_agent, params, update_fn, cancel_fn, wait_fn);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%, task_name=%4%, project_name=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(params.dev_id) %params.task_name %params.project_name;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_send_gcode_to_sdcard(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_send_gcode_to_sdcard_ptr) {
         ret = start_send_gcode_to_sdcard_ptr(network_agent, params, update_fn, cancel_fn, wait_fn);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%, task_name=%4%, project_name=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(params.dev_id) %params.task_name %params.project_name;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_local_print(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_local_print_ptr) {
         ret = start_local_print_ptr(network_agent, params, update_fn, cancel_fn);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%, task_name=%4%, project_name=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(params.dev_id) %params.task_name %params.project_name;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_sdcard_print(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_sdcard_print_ptr) {
         ret = start_sdcard_print_ptr(network_agent, params, update_fn, cancel_fn);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%, task_name=%4%, project_name=%5%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(params.dev_id) %params.task_name %params.project_name;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_user_presets(std::map<std::string, std::map<std::string, std::string>>* user_presets)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_user_presets_ptr) {
         ret = get_user_presets_ptr(network_agent, user_presets);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, setting_id count=%3%")%network_agent %ret %user_presets->size() ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::request_setting_id(std::string name, std::map<std::string, std::string>* values_map, unsigned int* http_code)
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && request_setting_id_ptr) {
         ret = request_setting_id_ptr(network_agent, name, values_map, http_code);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, name=%2%, http_code=%3%, ret.setting_id=%4%")
                 %network_agent %name %(*http_code) %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::put_setting(std::string setting_id, std::string name, std::map<std::string, std::string>* values_map, unsigned int* http_code)
 {
+    printf("%s: start\n", __func__);
     int ret;
     if (network_agent && put_setting_ptr) {
         ret = put_setting_ptr(network_agent, setting_id, name, values_map, http_code);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, setting_id=%2%, name=%3%, http_code=%4%, ret=%5%")
                 %network_agent %setting_id %name %(*http_code) %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_setting_list(std::string bundle_version, ProgressFn pro_fn, WasCancelledFn cancel_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_setting_list_ptr) {
         ret = get_setting_list_ptr(network_agent, bundle_version, pro_fn, cancel_fn);
         if (ret) BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, bundle_version=%3%") % network_agent % ret % bundle_version;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_setting_list2(std::string bundle_version, CheckFn chk_fn, ProgressFn pro_fn, WasCancelledFn cancel_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_setting_list2_ptr) {
         ret = get_setting_list2_ptr(network_agent, bundle_version, chk_fn, pro_fn, cancel_fn);
@@ -1196,234 +1330,278 @@ int NetworkAgent::get_setting_list2(std::string bundle_version, CheckFn chk_fn, 
     } else {
         ret = get_setting_list(bundle_version, pro_fn, cancel_fn);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::delete_setting(std::string setting_id)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && delete_setting_ptr) {
         ret = delete_setting_ptr(network_agent, setting_id);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, setting_id=%3%")%network_agent %ret %setting_id ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 std::string NetworkAgent::get_studio_info_url()
 {
+    printf("%s: start\n", __func__);
     std::string ret;
     if (network_agent && get_studio_info_url_ptr) {
         ret = get_studio_info_url_ptr(network_agent);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::set_extra_http_header(std::map<std::string, std::string> extra_headers)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && set_extra_http_header_ptr) {
         ret = set_extra_http_header_ptr(network_agent, extra_headers);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, extra_headers count=%3%")%network_agent %ret %extra_headers.size() ;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_my_message(int type, int after, int limit, unsigned int* http_code, std::string* http_body)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_my_message_ptr) {
         ret = get_my_message_ptr(network_agent, type, after, limit, http_code, http_body);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::check_user_task_report(int* task_id, bool* printable)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && check_user_task_report_ptr) {
         ret = check_user_task_report_ptr(network_agent, task_id, printable);
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, task_id=%3%, printable=%4%")%network_agent %ret %(*task_id) %(*printable);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_user_print_info(unsigned int* http_code, std::string* http_body)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_user_print_info_ptr) {
         ret = get_user_print_info_ptr(network_agent, http_code, http_body);
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, http_code=%3%")%network_agent %ret %(*http_code);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_user_tasks(TaskQueryParams params, std::string* http_body)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_user_tasks_ptr) {
         ret = get_user_tasks_ptr(network_agent, params, http_body);
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") %network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_printer_firmware(std::string dev_id, unsigned* http_code, std::string* http_body)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_printer_firmware_ptr) {
         ret = get_printer_firmware_ptr(network_agent, dev_id, http_code, http_body);
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_task_plate_index(std::string task_id, int* plate_index)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_task_plate_index_ptr) {
         ret = get_task_plate_index_ptr(network_agent, task_id, plate_index);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, task_id=%3%")%network_agent %ret %task_id;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_user_info(int* identifier)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_user_info_ptr) {
         ret = get_user_info_ptr(network_agent, identifier);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::request_bind_ticket(std::string* ticket)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && request_bind_ticket_ptr) {
         ret = request_bind_ticket_ptr(network_agent, ticket);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_subtask_info(std::string subtask_id, std::string* task_json, unsigned int* http_code, std::string* http_body)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_subtask_info_ptr) {
         ret = get_subtask_info_ptr(network_agent, subtask_id, task_json, http_code, http_body);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_slice_info(std::string project_id, std::string profile_id, int plate_index, std::string* slice_json)
 {
+    printf("%s: start\n", __func__);
     int ret;
     if (network_agent && get_slice_info_ptr) {
         ret = get_slice_info_ptr(network_agent, project_id, profile_id, plate_index, slice_json);
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(" : network_agent=%1%, project_id=%2%, profile_id=%3%, plate_index=%4%, slice_json=%5%")
                 %network_agent %project_id %profile_id %plate_index %(*slice_json);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::query_bind_status(std::vector<std::string> query_list, unsigned int* http_code, std::string* http_body)
 {
+    printf("%s: start\n", __func__);
     int ret;
     if (network_agent && query_bind_status_ptr) {
         ret = query_bind_status_ptr(network_agent, query_list, http_code, http_body);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, http_code=%3%") %network_agent %ret %(*http_code);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::modify_printer_name(std::string dev_id, std::string dev_name)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && modify_printer_name_ptr) {
         ret = modify_printer_name_ptr(network_agent, dev_id, dev_name);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(" : network_agent=%1%, ret=%2%, dev_id=%3%, dev_name=%4%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id) %dev_name;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_camera_url(std::string dev_id, std::function<void(std::string)> callback)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_camera_url_ptr) {
         ret = get_camera_url_ptr(network_agent, dev_id, callback);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%, dev_id=%3%") %network_agent %ret %BBLCrossTalk::Crosstalk_DevId(dev_id);
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_design_staffpick(int offset, int limit, std::function<void(std::string)> callback)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_design_staffpick_ptr) {
         ret = get_design_staffpick_ptr(network_agent, offset, limit, callback);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%")%network_agent %ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_mw_user_preference(std::function<void(std::string)> callback)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_mw_user_preference_ptr) {
         ret = get_mw_user_preference_ptr(network_agent,callback);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 
 int NetworkAgent::get_mw_user_4ulist(int seed, int limit, std::function<void(std::string)> callback)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_mw_user_4ulist_ptr) {
         ret = get_mw_user_4ulist_ptr(network_agent,seed, limit, callback);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::start_publish(PublishParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, std::string *out)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && start_publish_ptr) {
         ret = start_publish_ptr(network_agent, params, update_fn, cancel_fn, out);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_model_publish_url(std::string* url)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_model_publish_url_ptr) {
         ret = get_model_publish_url_ptr(network_agent, url);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_subtask(BBLModelTask* task, OnGetSubTaskFn getsub_fn)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_subtask_ptr) {
         ret = get_subtask_ptr(network_agent, task, getsub_fn);
@@ -1431,44 +1609,52 @@ int NetworkAgent::get_subtask(BBLModelTask* task, OnGetSubTaskFn getsub_fn)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
 
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_model_mall_home_url(std::string* url)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_model_publish_url_ptr) {
         ret = get_model_mall_home_url_ptr(network_agent, url);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_model_mall_detail_url(std::string* url, std::string id)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_model_publish_url_ptr) {
         ret = get_model_mall_detail_url_ptr(network_agent, url, id);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_my_profile(std::string token, unsigned int *http_code, std::string *http_body)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_my_profile_ptr) {
         ret = get_my_profile_ptr(network_agent, token, http_code, http_body);
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::track_enable(bool enable)
 {
+    printf("%s: start\n", __func__);
     enable_track = enable;
     int ret = 0;
     if (network_agent && track_enable_ptr) {
@@ -1476,21 +1662,25 @@ int NetworkAgent::track_enable(bool enable)
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::track_remove_files()
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && track_remove_files_ptr) {
         ret = track_remove_files_ptr(network_agent);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::track_event(std::string evt_key, std::string content)
 {
+    printf("%s: start\n", __func__);
     if (!this->enable_track)
         return 0;
 
@@ -1503,11 +1693,13 @@ int NetworkAgent::track_event(std::string evt_key, std::string content)
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::track_header(std::string header)
 {
+    printf("%s: start\n", __func__);
     if (!this->enable_track)
         return 0;
     int ret = 0;
@@ -1516,11 +1708,13 @@ int NetworkAgent::track_header(std::string header)
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::track_update_property(std::string name, std::string value, std::string type)
 {
+    printf("%s: start\n", __func__);
     if (!this->enable_track)
         return 0;
 
@@ -1530,11 +1724,13 @@ int NetworkAgent::track_update_property(std::string name, std::string value, std
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::track_get_property(std::string name, std::string& value, std::string type)
 {
+    printf("%s: start\n", __func__);
     if (!this->enable_track)
         return 0;
 
@@ -1544,46 +1740,55 @@ int NetworkAgent::track_get_property(std::string name, std::string& value, std::
         if (ret)
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format("error network_agnet=%1%, ret = %2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::put_model_mall_rating(int rating_id, int score, std::string content, std::vector<std::string> images, unsigned int &http_code, std::string &http_error)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_model_publish_url_ptr) {
         ret = put_model_mall_rating_url_ptr(network_agent, rating_id, score, content, images, http_code, http_error);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_oss_config(std::string &config, std::string country_code, unsigned int &http_code, std::string &http_error)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_oss_config_ptr) {
         ret = get_oss_config_ptr(network_agent, config, country_code, http_code, http_error);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::put_rating_picture_oss(std::string &config, std::string &pic_oss_path, std::string model_id, int profile_id, unsigned int &http_code, std::string &http_error)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && put_rating_picture_oss_ptr) {
         ret = put_rating_picture_oss_ptr(network_agent, config, pic_oss_path, model_id, profile_id, http_code, http_error);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
 int NetworkAgent::get_model_mall_rating_result(int job_id, std::string &rating_result, unsigned int &http_code, std::string &http_error)
 {
+    printf("%s: start\n", __func__);
     int ret = 0;
     if (network_agent && get_model_mall_rating_result_ptr) {
         ret = get_model_mall_rating_result_ptr(network_agent, job_id, rating_result, http_code, http_error);
         if (ret) BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(" error: network_agent=%1%, ret=%2%") % network_agent % ret;
     }
+    printf("%s: end\n", __func__);
     return ret;
 }
 
