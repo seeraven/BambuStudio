@@ -1,0 +1,28 @@
+{
+  "name": "BambuStudio",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "containerUser": "dev",
+  "mounts": [
+    "type=volume,source=bambustudio_env_command_history,target=/command_history",
+    "type=volume,source=bambustudio_env_ccache,target=/home/dev/.ccache"
+  ],
+  "postStartCommand": "/bin/bash ${containerWorkspaceFolder}/.devcontainer/scripts/post_start.sh ${localEnv:HOME}",
+  "remoteEnv": {
+    "PATH": "/usr/lib/ccache:${containerEnv:PATH}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools"
+      ]
+    },
+    "settings": {
+      "terminal.integrated.shell.linux": "/bin/bash",
+      "terminal.integrated.shellArgs.linux": [
+        "-l"
+      ]
+    }
+  }
+}
